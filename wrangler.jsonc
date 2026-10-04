@@ -14,12 +14,12 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"],
   },
-  // database_id を書かなくても、初回デプロイ時に wrangler が D1 を自動作成して紐づける。
-  // テーブルは API が初回リクエスト時に作成する(worker/src/schema.ts)
+  // ランキング用 D1。テーブルは API が初回リクエスト時に作成する(worker/src/schema.ts)
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "gpu-ga-tarinai-ranking",
+      "database_id": "3d3a42a8-78e1-47da-8b8d-99c64e98fb8c",
     },
   ],
   "observability": {

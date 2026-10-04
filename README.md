@@ -65,7 +65,7 @@ npm run sim          # バランス検証シミュレーション
 Cloudflare Workers(Workers Builds の Git 連携)で、ゲーム本体とランキング API を1つの Worker として配信します。設定はルートの `wrangler.jsonc` にあります。
 
 - main への push で Workers Builds が `npx wrangler deploy` を実行し、`npm run build` でビルドした `dist/` と API(`/api/*`)を公開します
-- ランキング用の D1 データベースは初回デプロイ時に wrangler が自動作成して紐づけます(`database_id` の記入は不要)
+- ランキング用の D1 データベースは `wrangler.jsonc` の `database_id` で紐づけています
 - テーブルは API が初回リクエスト時に作成します(`worker/src/schema.ts`)
 - `wrangler.jsonc` の `name` は Cloudflare ダッシュボードの Worker 名と一致させてください
 
