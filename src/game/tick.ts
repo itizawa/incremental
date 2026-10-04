@@ -2,6 +2,7 @@ import { generators } from '../data/generators';
 import type { EvalContext } from './conditions';
 import { addResources, generatorCost, isGeneratorUnlocked, productionRates } from './economy';
 import { buyGenerator } from './economy';
+import { updateContracts } from './contracts';
 import { updateEvents, updateNews } from './events';
 import { computeModifiers, isAutomationActive, type Modifiers } from './modifiers';
 import { checkAchievements, checkAgi, checkUnlocks, updateBestScores } from './progression';
@@ -96,6 +97,7 @@ export function tick(state: GameState, dt: number, options: TickOptions = {}): G
   });
   next = updateBuffs(next, dt);
   next = updateTraining(next, dt, mods, rates.compute, rng);
+  next = updateContracts(next, dt, mods, scores, rates);
   next = updateAutoBuy(next, mods, offline ? 50 : 1);
   next = {
     ...next,

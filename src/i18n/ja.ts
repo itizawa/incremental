@@ -58,6 +58,24 @@ export const ja = {
     autoBuy: '設備の自動調達',
     checkpoint: 'チェックポイント',
     multimodal: 'マルチモーダル',
+    autoContract: '同じ案件を自動で受注',
+  },
+  contracts: {
+    title: '受託開発',
+    intro:
+      'データと計算力を使って外部の案件をこなし、資金を稼ぎます。担当ベンチマークのスコアが高いほど報酬が増えます。',
+    accept: '受注',
+    work: '手伝う',
+    workHint: '押すたびに作業が1秒進みます',
+    inProgress: (name: string, sec: string) => `${name}・残り ${sec}`,
+    idle: '受注中の案件はありません',
+    reward: (amount: string) => `報酬 💰${amount}`,
+    cost: (data: string, compute: string) => `前払い 💾${data} ⚡${compute}`,
+    duration: (sec: number) => `納期 ${sec}秒`,
+    bench: (icon: string, name: string) => `${icon}${name}が効く`,
+    nextLocked: 'もっと大きな案件は、モデルが賢くなると舞い込みます。',
+    done: (icon: string, name: string, amount: string) =>
+      `${icon} 「${name}」を納品した。💰${amount} を受け取った。`,
   },
   benchmarks: {
     humanAverage: '人間平均',
@@ -154,6 +172,7 @@ export const ja = {
     failedRuns: '学習失敗',
     flames: '炎上',
     events: 'イベント',
+    contracts: '受託案件',
     dataEarned: '獲得データ',
     computeEarned: '獲得計算力',
     fundsEarned: '獲得資金',
@@ -210,6 +229,7 @@ export const ja = {
     keys: [
       ['C / スペース', 'データを手で集める'],
       ['T', '学習ランを開始'],
+      ['W', '受託案件を手伝う'],
       ['P', '世代交代・ひらめきツリー'],
       ['S', '設定'],
       ['?', 'このヘルプ'],
@@ -219,6 +239,7 @@ export const ja = {
       'まずは「データを手で集める」でデータを集め、中古ゲーミングPCで計算力を作りましょう。',
       'データと計算力がたまったら「学習ラン開始」。モデルが賢くなり、ベンチマークのスコアが上がります。',
       'スコアが上がるとAPI収益(資金)が増えます。資金で設備やアップグレードを買い、放置でも回るようにしましょう。',
+      '資金が足りないときは「受託開発」で外部の案件を受けましょう。データと計算力を前払いし、納期が来ると報酬が入ります。「手伝う」で納期を早められます。',
       '「自動再学習スクリプト」を買うと学習ランが自動で続きます。どのデータレシピを使うか、研究者をどのベンチマークに割り当てるかはあなたの判断です。',
       '安全運転テストを放置すると炎上イベントが増えます。アライメント投資も忘れずに。',
       '「屁理屈アリーナ」が40%に届くと世代交代できます。ひらめきを得てツリーで永続強化しましょう。',

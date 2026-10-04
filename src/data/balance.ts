@@ -46,6 +46,17 @@ export const balance = {
     capabilityRevenue: 0.05,
   },
 
+  contracts: {
+    /** 報酬の品質倍率 = 1 + 担当ベンチマークのスコア * qualityPerScore */
+    qualityPerScore: 0.03,
+    /** 報酬に上乗せする「納期中の資金収入」の割合(終盤も案件が見劣りしないように) */
+    incomeShare: 0.25,
+    /** 「手伝う」1回で進む秒数 */
+    workSeconds: 1,
+    /** 1 tick で完了できる案件の上限(オフライン計算用) */
+    maxPerTick: 100,
+  },
+
   researchers: {
     baseCap: 5,
     baseCost: 200,

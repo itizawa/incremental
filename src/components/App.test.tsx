@@ -30,7 +30,9 @@ test('チュートリアルをスキップするとすべての機能が表示�
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: 'スキップ' }));
   expect(screen.queryByRole('complementary', { name: /チュートリアル/ })).not.toBeInTheDocument();
-  expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+  // 学習ランと受託開発
+  expect(screen.getAllByRole('progressbar')).toHaveLength(2);
+  expect(screen.getByRole('heading', { name: /受託開発/ })).toBeInTheDocument();
   expect(screen.getAllByRole('meter').length).toBeGreaterThanOrEqual(6);
   expect(screen.getByRole('tab', { name: /設備/ })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: '統計' })).toBeInTheDocument();
@@ -63,4 +65,21 @@ test('ヘルプダイアログを開いて Esc で閉じる', () => {
   expect(screen.getByRole('dialog')).toBeInTheDocument();
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('受託案件を受注して「手伝う」で進められる', () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'スキップ' }));
+  act(() => {
+    useGameStore.getState().act((s) => ({
+      ...s,
+      resources: { ...s.resources, data: s.resources.data.add(100) },
+    }));
+  });
+  fireEvent.click(screen.getByRole('button', { name: /大売り出しチラシの文面 を受注/ }));
+  expect(useGameStore.getState().game.contract?.id).toBe('flyer');
+  fireEvent.click(screen.getByRole('button', { name: /手伝う/ }));
+  expect(useGameStore.getState().game.contract?.elapsed).toBe(1);
+  fireEvent.keyDown(window, { key: 'w' });
+  expect(useGameStore.getState().game.contract?.elapsed).toBe(2);
 });

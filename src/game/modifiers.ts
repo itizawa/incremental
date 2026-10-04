@@ -18,6 +18,8 @@ export interface Modifiers {
   failChanceMult: number;
   flameChanceMult: number;
   revenueMult: number;
+  /** 受託開発の報酬倍率 */
+  contractMult: number;
   researcherCap: number;
   researcherPower: number;
   researcherCostMult: number;
@@ -46,6 +48,7 @@ function emptyModifiers(): Modifiers {
     failChanceMult: 1,
     flameChanceMult: 1,
     revenueMult: 1,
+    contractMult: 1,
     researcherCap: 0,
     researcherPower: 1,
     researcherCostMult: 1,
@@ -100,6 +103,9 @@ export function applyEffect(m: Modifiers, e: Effect, times = 1): void {
       break;
     case 'revenueMult':
       m.revenueMult *= e.mult ** times;
+      break;
+    case 'contractMult':
+      m.contractMult *= e.mult ** times;
       break;
     case 'researcherCap':
       m.researcherCap += e.amount * times;

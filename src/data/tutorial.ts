@@ -11,7 +11,8 @@ export type UiFeature =
   | 'upgrades'
   | 'menus'
   | 'buyAmount'
-  | 'events';
+  | 'events'
+  | 'contracts';
 
 export interface TutorialStepDef {
   id: string;
@@ -45,12 +46,13 @@ export const tutorialSteps: TutorialStepDef[] = [
     id: 'first_run',
     hint: 'データ💾10 と計算力⚡5 が貯まったら「学習ラン開始」でモデルを学習させましょう。',
     done: { type: 'runs', gte: 1 },
-    reveals: ['benchmarks', 'recipe', 'upgrades', 'menus'],
-    doneText: '🔓 「ベンチマーク」「データレシピ」「アップグレード」が使えるようになった。',
+    reveals: ['benchmarks', 'recipe', 'upgrades', 'menus', 'contracts'],
+    doneText:
+      '🔓 「ベンチマーク」「データレシピ」「アップグレード」「受託開発」が使えるようになった。',
   },
   {
     id: 'grow',
-    hint: 'スコアが上がるほどAPI収益💰が増えます。設備やアップグレードを買いながら、学習ランを合計3回行いましょう。',
+    hint: 'スコアが上がるほどAPI収益💰が増えます。資金が足りなければ「受託開発」で稼ぐのも手です。設備やアップグレードを買いながら、学習ランを合計3回行いましょう。',
     done: { type: 'runs', gte: 3 },
     reveals: ['buyAmount', 'events'],
     doneText: '📖 チュートリアル完了!研究者の採用やランダムイベントも始まります。',

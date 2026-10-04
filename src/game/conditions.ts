@@ -48,6 +48,8 @@ export function evaluate(cond: Condition, ctx: EvalContext): boolean {
       return p.lifetime.flames >= cond.gte;
     case 'events':
       return p.lifetime.events >= cond.gte;
+    case 'contracts':
+      return p.lifetime.contracts >= cond.gte;
     case 'achievements':
       return p.achievements.length >= cond.gte;
     case 'modelSize':

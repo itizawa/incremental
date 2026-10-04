@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Condition, Effect } from '../../game/types';
 import { achievements } from '../achievements';
 import { benchmarkById, benchmarks } from '../benchmarks';
+import { contracts } from '../contracts';
 import { events } from '../events';
 import { generatorById, generators } from '../generators';
 import { insightTree, treeNodeById } from '../insightTree';
@@ -63,6 +64,7 @@ describe('データ定義の整合性', () => {
     expect(unique(insightTree.map((x) => x.id))).toBe(true);
     expect(unique(achievements.map((x) => x.id))).toBe(true);
     expect(unique(events.map((x) => x.id))).toBe(true);
+    expect(unique(contracts.map((x) => x.id))).toBe(true);
   });
 
   it('参照切れがない', () => {
@@ -80,6 +82,10 @@ describe('データ定義の整合性', () => {
     for (const u of upgrades) {
       if (u.requires) errors.push(...checkCondition(u.requires, `upgrade ${u.id}`));
       u.effects.forEach((e) => errors.push(...checkEffect(e, `upgrade ${u.id}`)));
+    }
+    for (const c of contracts) {
+      if (!benchmarkById[c.bench]) errors.push(`contract ${c.id}: bench ${c.bench}`);
+      if (c.requires) errors.push(...checkCondition(c.requires, `contract ${c.id}`));
     }
     for (const u of unlocks) errors.push(...checkCondition(u.condition, `unlock ${u.id}`));
     for (const n of insightTree) {
