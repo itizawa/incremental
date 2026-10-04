@@ -5,7 +5,7 @@ compatibility_date = "2026-01-01"
 
 [vars]
 # ゲームを配信しているオリジン(カンマ区切り)。CORS 許可に使う
-ALLOWED_ORIGINS = "https://example.pages.dev"
+ALLOWED_ORIGINS = "https://gpu-ga-tarinai.pages.dev"
 
 [[d1_databases]]
 binding = "DB"

@@ -67,7 +67,19 @@ npm run sim          # バランス検証シミュレーション
 - **Cloudflare Pages**: ビルドコマンド `npm run build`、出力ディレクトリ `dist`
 - **GitHub Pages / Netlify**: 同様に `dist/` を公開
 
-### ランキング API(任意)
+### Cloudflare への自動デプロイ
+
+`.github/workflows/deploy.yml` が main へのマージごとに、ランキング API(Workers + D1)とゲーム本体(Pages)をまとめてデプロイします。D1 データベースと Pages プロジェクトが無ければ初回に作成します。
+
+1. Cloudflare ダッシュボードで API トークンを作成する(「Edit Cloudflare Workers」テンプレートに **Account / D1 / Edit** と **Account / Cloudflare Pages / Edit** を追加)
+2. GitHub リポジトリの Settings → Secrets and variables → Actions に次の2つを登録する
+   - `CLOUDFLARE_API_TOKEN`: 1 のトークン
+   - `CLOUDFLARE_ACCOUNT_ID`: ダッシュボード右側に表示されるアカウント ID
+3. Actions の「Deploy to Cloudflare」を手動実行するか、main にマージする
+
+公開 URL は `https://gpu-ga-tarinai.pages.dev`(名前が使われていれば末尾が変わります)で、ワークフローの Summary にゲームと API の URL が表示されます。Secrets が未設定のあいだはデプロイをスキップします。Workers を初めて使うアカウントでは、先にダッシュボードの Workers & Pages を一度開いて workers.dev のサブドメインを登録しておいてください。
+
+### ランキング API を手動でデプロイする場合
 
 オンラインランキングを使わない場合、この手順は不要です。ゲームは結果コードと自己ベストのローカル表示だけで動きます。
 
