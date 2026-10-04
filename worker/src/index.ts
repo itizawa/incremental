@@ -1,9 +1,10 @@
 /**
- * ランキング API(Cloudflare Workers + D1)
- *   POST /scores  { nickname, code }  → { ok, rank }
- *   GET  /scores?version=1.0.0&metric=realTime → { scores: [...] }
+ * ゲーム本体(静的アセット)とランキング API を配信する Worker(Cloudflare Workers + D1)
+ *   POST /api/scores  { nickname, code }  → { ok, rank }
+ *   GET  /api/scores?version=1.0.0&metric=realTime → { scores: [...] }
  */
 import { hash53 } from '../../src/shared/resultCode';
+import { schema } from './schema';
 import { rules, validateSubmission } from './validate';
 
 // Workers の型を最小限だけ定義(@cloudflare/workers-types に依存しないため)
@@ -16,13 +17,29 @@ interface D1PreparedStatement {
   all<T>(): Promise<D1Result<T>>;
   run(): Promise<unknown>;
 }
-interface D1Database {
+export interface D1Database {
   prepare(query: string): D1PreparedStatement;
+  batch(statements: D1PreparedStatement[]): Promise<unknown>;
 }
 
 export interface Env {
   DB: D1Database;
+  /** wrangler.jsonc の assets で配信するゲーム本体 */
+  ASSETS?: { fetch(req: Request): Promise<Response> };
+  /** 別オリジンから API を呼ぶときの許可リスト(カンマ区切り)。同一オリジンなら不要 */
   ALLOWED_ORIGINS?: string;
+}
+
+// テーブルは isolate ごとに一度だけ作成を試みる(IF NOT EXISTS なので何度実行しても安全)
+const schemaReady = new WeakMap<D1Database, Promise<unknown>>();
+function ensureSchema(db: D1Database): Promise<unknown> {
+  let p = schemaReady.get(db);
+  if (!p) {
+    p = db.batch(schema.map((q) => db.prepare(q)));
+    p.catch(() => schemaReady.delete(db));
+    schemaReady.set(db, p);
+  }
+  return p;
 }
 
 function corsHeaders(req: Request, env: Env): Record<string, string> {
@@ -100,16 +117,22 @@ async function postScore(req: Request, env: Env, headers: Record<string, string>
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    if (!url.pathname.startsWith('/api/')) {
+      return env.ASSETS ? env.ASSETS.fetch(req) : new Response('not found', { status: 404 });
+    }
     const headers = corsHeaders(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-    const url = new URL(req.url);
     try {
-      if (url.pathname === '/scores' && req.method === 'GET')
-        return await getScores(url, env, headers);
-      if (url.pathname === '/scores' && req.method === 'POST')
-        return await postScore(req, env, headers);
+      if (url.pathname === '/api/scores' && (req.method === 'GET' || req.method === 'POST')) {
+        await ensureSchema(env.DB);
+        return req.method === 'GET'
+          ? await getScores(url, env, headers)
+          : await postScore(req, env, headers);
+      }
       return json({ error: 'not found' }, 404, headers);
-    } catch {
+    } catch (e) {
+      console.error(e);
       return json({ error: 'internal error' }, 500, headers);
     }
   },

@@ -252,6 +252,18 @@ export const ja = {
     submit: '送信',
     submitted: (rank: number) => `送信しました!現在 ${rank} 位です。`,
     submitFailed: (msg: string) => `送信できませんでした: ${msg}`,
+    /** API のエラーコードごとの説明。無いものはそのまま表示する */
+    errors: {
+      'too many requests': '続けて送信できません。1分ほど待ってからもう一度送ってください。',
+      'already submitted': 'この記録はすでに送信済みです。',
+      'nickname length': 'ニックネームは1〜16文字にしてください。',
+      'nickname characters': 'ニックネームに使えない文字が含まれています。',
+      'nickname not allowed': 'そのニックネームは使えません。',
+      'time too short': 'タイムが短すぎるため受け付けられませんでした。',
+      'invalid code': '結果コードが正しくありません。',
+      'invalid date': '達成日時が正しくありません。',
+      'internal error': 'サーバーでエラーが起きました。時間をおいて試してください。',
+    } as Record<string, string>,
     loadFailed: 'ランキングを取得できませんでした。ゲームはそのまま遊べます。',
     loading: '読み込み中…',
     empty: 'まだ記録がありません。',

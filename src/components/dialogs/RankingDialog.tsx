@@ -34,6 +34,7 @@ function OnlineRanking({ code }: { code: string | null }) {
   const [error, setError] = useState(false);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -76,15 +77,22 @@ function OnlineRanking({ code }: { code: string | null }) {
               </label>
               <button
                 className="primary"
-                disabled={!validName || busy}
+                disabled={!validName || busy || submitted}
                 onClick={() => {
                   setBusy(true);
                   submitScore(nickname, code)
                     .then((r) => {
+                      setSubmitted(true);
                       setMessage(ja.ranking.submitted(r.rank));
+                      setError(false);
                       return fetchTopScores(GAME_VERSION, metric).then(setScores);
                     })
-                    .catch((e: Error) => setMessage(ja.ranking.submitFailed(e.message)))
+                    .catch((e: Error) => {
+                      if (e.message === 'already submitted') setSubmitted(true);
+                      setMessage(
+                        ja.ranking.submitFailed(ja.ranking.errors[e.message] ?? e.message),
+                      );
+                    })
                     .finally(() => setBusy(false));
                 }}
               >

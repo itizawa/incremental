@@ -1,0 +1,28 @@
+// Cloudflare Workers の設定。ゲーム本体(dist)とランキング API(/api/*)を同じ Worker で配信する。
+// Workers Builds はデプロイ時に `npx wrangler deploy` を実行し、下の build.command でビルドしてから公開する。
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare ダッシュボードの Worker 名と一致させる
+  "name": "incremental",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "build": {
+    "command": "npm run build",
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+  },
+  // database_id を書かなくても、初回デプロイ時に wrangler が D1 を自動作成して紐づける。
+  // テーブルは API が初回リクエスト時に作成する(worker/src/schema.ts)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gpu-ga-tarinai-ranking",
+    },
+  ],
+  "observability": {
+    "enabled": true,
+  },
+}
