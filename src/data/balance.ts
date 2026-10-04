@@ -119,9 +119,5 @@ export const balance = {
   ranking: {
     /** 計測方法(未確定)。'realTime' = 初回起動からの実時間, 'activeTime' = プレイ中の時間 */
     metric: 'realTime' as 'realTime' | 'activeTime',
-    /** オンライン送信できる最短タイム(ms)。これより速い記録はサーバーで弾く */
-    minTimeMs: 6 * 3600 * 1000,
-    /** 上位表示件数 */
-    topN: 50,
   },
 } as const;

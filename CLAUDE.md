@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-ブラウザ向けインクリメンタルゲーム「GPUが足りない!」。仕様は README.md(要件定義・プロンプト集)を参照。
+ブラウザ向けインクリメンタルゲーム「GPUが足りない!」。仕様は docs/requirements.md(要件定義・プロンプト集)を参照。
 
 ## コマンド
 
@@ -16,3 +16,5 @@
 - 外部画像は使わず CSS/SVG/絵文字。音声素材は CREDITS.md で出典管理
 - 実在の企業名・モデル名は使わずパロディにする
 - アクセシビリティ(キーボード操作、コントラスト、prefers-reduced-motion)を守る
+- バランスを変えたら `npm run sim` で目標(自動化10分以内・世代交代2〜4時間・AGI数日)を確認する
+- ランキング API は `worker/`(Cloudflare Workers + D1)。結果コードの形式は `src/shared/resultCode.ts` で共有
