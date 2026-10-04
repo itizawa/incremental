@@ -17,4 +17,4 @@
 - 実在の企業名・モデル名は使わずパロディにする
 - アクセシビリティ(キーボード操作、コントラスト、prefers-reduced-motion)を守る
 - バランスを変えたら `npm run sim` で目標(自動化10分以内・世代交代2〜4時間・AGI数日)を確認する
-- ランキング API は `worker/`(Cloudflare Workers + D1)。結果コードの形式は `src/shared/resultCode.ts` で共有
+- ランキング API は `worker/`(Cloudflare Workers + D1)。ゲームと同じ Worker の `/api/*` で配信し、設定はルートの `wrangler.jsonc`。結果コードの形式は `src/shared/resultCode.ts` で共有

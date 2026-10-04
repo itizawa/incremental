@@ -53,7 +53,7 @@ npm run sim          # バランス検証シミュレーション
 | `src/audio/`      | サウンド再生(Web Audio)                                                                                                     |
 | `src/i18n/ja.ts`  | UI 文字列                                                                                                                   |
 | `src/shared/`     | ゲームとランキング API で共有するコード(結果コード)                                                                         |
-| `worker/`         | ランキング API(Cloudflare Workers + D1)                                                                                     |
+| `worker/`         | Worker 本体とランキング API(Cloudflare Workers + D1)                                                                        |
 | `scripts/sim.ts`  | バランス検証                                                                                                                |
 
 ### サウンド素材の差し替え
@@ -62,29 +62,24 @@ npm run sim          # バランス検証シミュレーション
 
 ## デプロイ
 
-ゲーム本体は静的サイトです。`npm run build` で生成される `dist/` をそのまま配信できます(相対パスでビルドしているのでサブディレクトリでも動きます)。
+Cloudflare Workers(Workers Builds の Git 連携)で、ゲーム本体とランキング API を1つの Worker として配信します。設定はルートの `wrangler.jsonc` にあります。
 
-- **Cloudflare Pages**: ビルドコマンド `npm run build`、出力ディレクトリ `dist`
-- **GitHub Pages / Netlify**: 同様に `dist/` を公開
+- main への push で Workers Builds が `npx wrangler deploy` を実行し、`npm run build` でビルドした `dist/` と API(`/api/*`)を公開します
+- ランキング用の D1 データベースは `wrangler.jsonc` の `database_id` で紐づけています
+- テーブルは API が初回リクエスト時に作成します(`worker/src/schema.ts`)
+- `wrangler.jsonc` の `name` は Cloudflare ダッシュボードの Worker 名と一致させてください
 
-### ランキング API(任意)
+ローカルで API ごと動かすときは `npx wrangler dev` を使います(D1 はローカルの SQLite で動きます)。`npm run dev` の開発サーバーでは API が無いので、オンラインランキングは非表示になります。
 
-オンラインランキングを使わない場合、この手順は不要です。ゲームは結果コードと自己ベストのローカル表示だけで動きます。
+ゲーム本体は静的サイトなので、`dist/` だけを GitHub Pages などで配信することもできます。その場合は別に API を用意して、ビルド時に `VITE_RANKING_API_URL` を設定してください。
 
-1. `cd worker && cp wrangler.toml.example wrangler.toml`
-2. `npx wrangler d1 create gpu-ga-tarinai-ranking` を実行し、表示された `database_id` を `wrangler.toml` に書く
-3. `npx wrangler d1 execute gpu-ga-tarinai-ranking --remote --file=schema.sql`
-4. `wrangler.toml` の `ALLOWED_ORIGINS` にゲームの公開 URL を書く
-5. `npx wrangler deploy`
-6. ゲームのビルド時に環境変数 `VITE_RANKING_API_URL` に Worker の URL を設定する(例: `VITE_RANKING_API_URL=https://gpu-ga-tarinai-ranking.<account>.workers.dev npm run build`)
+| 環境変数 / 設定        | 場所                    | 内容                                                                                                |
+| ---------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `VITE_RANKING_API_URL` | ゲームのビルド時(任意)  | ランキング API の URL。未設定なら同じオリジンの `/api` を使う。空文字ならオンラインランキングは無効 |
+| `ALLOWED_ORIGINS`      | Worker の環境変数(任意) | 別オリジンから API を呼ぶときに CORS を許可するオリジン(カンマ区切り)                               |
+| `DB`                   | `wrangler.jsonc`        | D1 データベースのバインディング                                                                     |
 
-| 環境変数 / 設定        | 場所                   | 内容                                                          |
-| ---------------------- | ---------------------- | ------------------------------------------------------------- |
-| `VITE_RANKING_API_URL` | ゲームのビルド時       | ランキング API の URL。未設定ならオンラインランキングは非表示 |
-| `ALLOWED_ORIGINS`      | `worker/wrangler.toml` | CORS を許可するオリジン(カンマ区切り)                         |
-| `DB`                   | `worker/wrangler.toml` | D1 データベースのバインディング                               |
-
-API は `POST /scores`(`{ nickname, code }`)と `GET /scores?version=1.0.0&metric=realTime` の2つだけです。サーバー側でハッシュ検証、下限タイム(6時間)、IP ごとのレート制限(60秒に1回)、ニックネームの長さと禁止語をチェックし、ゲームバージョンと計測方法ごとにランキングを分けています。クライアント完結のゲームなので不正対策はベストエフォートです。
+API は `POST /api/scores`(`{ nickname, code }`)と `GET /api/scores?version=1.0.0&metric=realTime` の2つだけです。サーバー側でハッシュ検証、下限タイム(6時間)、IP ごとのレート制限(60秒に1回)、ニックネームの長さと禁止語をチェックし、ゲームバージョンと計測方法ごとにランキングを分けています。クライアント完結のゲームなので不正対策はベストエフォートです。
 
 ### ランキングの計測方法
 

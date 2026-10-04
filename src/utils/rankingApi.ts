@@ -7,8 +7,13 @@ export interface RankingEntry {
   createdAt: string;
 }
 
-/** API の URL(未設定ならオンラインランキングは無効) */
-export const RANKING_API_URL: string | undefined = import.meta.env.VITE_RANKING_API_URL;
+/**
+ * API の URL。本番ビルドはゲームと同じ Worker の /api を使う。
+ * 別の場所の API を使うときは VITE_RANKING_API_URL で上書きし、空文字なら無効にする。
+ * 開発サーバー(npm run dev)では API が無いので無効(wrangler dev なら有効)
+ */
+export const RANKING_API_URL: string | undefined =
+  import.meta.env.VITE_RANKING_API_URL ?? (import.meta.env.PROD ? '/api' : undefined);
 
 export function isOnlineRankingEnabled(): boolean {
   return !!RANKING_API_URL;
