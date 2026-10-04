@@ -185,3 +185,13 @@ describe('手動収集', () => {
     expect(s.persistent.lifetime.clicks).toBe(1);
   });
 });
+
+describe('ログ', () => {
+  it('自動連続実行中の失敗はログに残さない', () => {
+    let s = rich(newGame(), 1e9);
+    s = { ...s, upgrades: ['auto_retrain'] };
+    s = tick(s, 8000);
+    expect(s.stats.failedRuns).toBeGreaterThan(0);
+    expect(s.log.some((e) => e.text.includes('発散'))).toBe(false);
+  });
+});

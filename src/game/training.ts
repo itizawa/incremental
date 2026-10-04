@@ -10,7 +10,7 @@ import {
 } from '../data/training';
 import { D } from './decimal';
 import { addLog } from './log';
-import type { Modifiers } from './modifiers';
+import { isAutomationActive, type Modifiers } from './modifiers';
 import { Rng } from './rng';
 import { allScores, visibleBenchmarks, type Scores } from './scores';
 import type { BenchmarkId, GameState } from './types';
@@ -177,7 +177,8 @@ export function completeRun(
     ...next,
     lastRun: { success: !failed, modelSize: run.modelSize, recipe: run.recipe, scoreGains },
   };
-  if (failed) {
+  // 自動連続実行中は失敗のたびにログが埋まらないよう、手動実行時だけ記録する
+  if (failed && !isAutomationActive(state, mods, 'autoRun')) {
     next = addLog(next, 'run', keep > 0 ? ja.log.runFailedCheckpoint : ja.log.runFailed);
   } else if (state.persistent.lifetime.runs === 0) {
     next = addLog(next, 'run', ja.log.firstRun, true);
