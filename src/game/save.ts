@@ -1,3 +1,4 @@
+import { tutorialSteps } from '../data/tutorial';
 import { D, Decimal } from './decimal';
 import { createInitialState } from './state';
 import type { GameState } from './types';
@@ -10,8 +11,21 @@ const EXPORT_PREFIX = 'GPUGT:';
 type Raw = Record<string, unknown>;
 export type Migration = (raw: Raw) => Raw;
 
+const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
+
 /** version N のデータを N+1 に変換する関数 */
-export const migrations: Record<number, Migration> = {};
+export const migrations: Record<number, Migration> = {
+  // v2: チュートリアル追加。すでに学習ランを行ったセーブは完了扱いにする
+  1: (raw) => {
+    const p = isObj(raw.persistent) ? raw.persistent : null;
+    const lifetime = p && isObj(p.lifetime) ? p.lifetime : null;
+    const played =
+      (typeof p?.generation === 'number' && p.generation > 1) ||
+      (typeof lifetime?.runs === 'number' && lifetime.runs > 0);
+    if (!p || !played) return raw;
+    return { ...raw, persistent: { ...p, tutorial: tutorialSteps.map((s) => s.id) } };
+  },
+};
 
 export function migrate(raw: Raw, table: Record<number, Migration> = migrations): Raw {
   let data = raw;
@@ -30,8 +44,6 @@ export function serialize(state: GameState): string {
   // Decimal は toJSON で文字列になる。通知は保存しない
   return JSON.stringify({ ...state, notifications: [] });
 }
-
-const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** 既定値に保存データを重ねる(欠けたフィールドは既定値で補う) */
 function mergeDefaults<T>(defaults: T, raw: unknown): T {

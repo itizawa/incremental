@@ -13,29 +13,34 @@ import { useGameStore } from '../store/gameStore';
 import type { BuyAmount } from '../store/settings';
 import { formatNumber } from '../utils/format';
 import { playSe } from '../audio/audio';
+import { isFeatureVisible } from '../game/tutorial';
 
 export function GeneratorList() {
   const { game, mods, scores } = useDerived();
   const fmt = useFormat();
   const act = useGameStore((s) => s.act);
-  const buyAmount = useGameStore((s) => s.settings.buyAmount);
+  const showBuyAmount = isFeatureVisible(game, 'buyAmount');
+  const savedBuyAmount = useGameStore((s) => s.settings.buyAmount);
+  const buyAmount: BuyAmount = showBuyAmount ? savedBuyAmount : 1;
   const setSettings = useGameStore((s) => s.setSettings);
   const visible = generators.filter((g) => isGeneratorUnlocked(game, g));
   const nextLocked = generators.find((g) => !isGeneratorUnlocked(game, g));
 
   return (
     <div>
-      <div className="buy-amount" role="group" aria-label={ja.generators.buyAmount}>
-        {([1, 10, 'max'] as BuyAmount[]).map((a) => (
-          <button
-            key={String(a)}
-            aria-pressed={buyAmount === a}
-            onClick={() => setSettings({ buyAmount: a })}
-          >
-            {a === 'max' ? ja.actions.buyMax : `×${a}`}
-          </button>
-        ))}
-      </div>
+      {showBuyAmount && (
+        <div className="buy-amount" role="group" aria-label={ja.generators.buyAmount}>
+          {([1, 10, 'max'] as BuyAmount[]).map((a) => (
+            <button
+              key={String(a)}
+              aria-pressed={buyAmount === a}
+              onClick={() => setSettings({ buyAmount: a })}
+            >
+              {a === 'max' ? ja.actions.buyMax : `×${a}`}
+            </button>
+          ))}
+        </div>
+      )}
       <ul className="item-list">
         {visible.map((g) => {
           const owned = game.generators[g.id] ?? 0;

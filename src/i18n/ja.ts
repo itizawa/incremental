@@ -260,6 +260,12 @@ export const ja = {
     generation: '世代',
     keptOnReset: '自己ベストと達成履歴は「全データ削除」をしても残ります。',
   },
+  tutorial: {
+    title: 'チュートリアル',
+    progress: (n: number, total: number) => `${n} / ${total}`,
+    skip: 'スキップ',
+    skipHint: 'チュートリアルを飛ばして、すべての機能を表示します',
+  },
   common: {
     locked: '未解放',
     owned: (n: number) => `所持 ${n}`,
