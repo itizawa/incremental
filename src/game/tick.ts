@@ -7,6 +7,7 @@ import { computeModifiers, isAutomationActive, type Modifiers } from './modifier
 import { checkAchievements, checkAgi, checkUnlocks, updateBestScores } from './progression';
 import { Rng } from './rng';
 import { allScores } from './scores';
+import { checkTutorial, isFeatureVisible } from './tutorial';
 import { chooseAutoRun, completeRun, startRun } from './training';
 import type { GameState } from './types';
 
@@ -106,12 +107,16 @@ export function tick(state: GameState, dt: number, options: TickOptions = {}): G
   };
 
   const ctx: EvalContext = { state: next, scores: allScores(next) };
+  next = checkTutorial(next, ctx);
   next = checkUnlocks(next, ctx);
   next = checkAchievements(next, ctx);
   next = updateBestScores(next, ctx);
   next = checkAgi(next, ctx);
   if (!offline) {
-    next = updateEvents(next, dt, { ...ctx, state: next }, mods, rng);
+    // ランダムイベントはチュートリアルで基本操作を覚えてから
+    if (isFeatureVisible(next, 'events')) {
+      next = updateEvents(next, dt, { ...ctx, state: next }, mods, rng);
+    }
     next = updateNews(next, dt, { ...ctx, state: next }, rng);
   }
   return { ...next, rngSeed: rng.seed, notifications: next.notifications.slice(-10) };

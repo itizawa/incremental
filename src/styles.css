@@ -405,6 +405,34 @@ fieldset {
   text-align: center;
 }
 
+/* チュートリアル */
+.tutorial {
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--panel-2);
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+.tutorial-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.tutorial-head h3 {
+  margin: 0;
+}
+.tutorial p {
+  margin: 6px 0 0;
+}
+.link-button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  text-decoration: underline;
+  padding: 2px 4px;
+}
+
 /* 学習 */
 .training-top {
   display: flex;

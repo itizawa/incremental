@@ -16,11 +16,24 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-test('タイトルと3カラムが表示される', () => {
+test('初回はチュートリアルだけが表示され、学習やベンチマークは隠れている', () => {
   render(<App />);
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('GPUが足りない!');
+  expect(screen.getByRole('complementary', { name: /チュートリアル/ })).toBeInTheDocument();
+  expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  expect(screen.queryByRole('meter')).not.toBeInTheDocument();
+  expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '統計' })).not.toBeInTheDocument();
+});
+
+test('チュートリアルをスキップするとすべての機能が表示される', () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'スキップ' }));
+  expect(screen.queryByRole('complementary', { name: /チュートリアル/ })).not.toBeInTheDocument();
   expect(screen.getAllByRole('progressbar')).toHaveLength(1);
   expect(screen.getAllByRole('meter').length).toBeGreaterThanOrEqual(6);
+  expect(screen.getByRole('tab', { name: /設備/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '統計' })).toBeInTheDocument();
 });
 
 test('手動収集でデータが増える', () => {

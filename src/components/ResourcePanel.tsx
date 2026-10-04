@@ -6,6 +6,7 @@ import { GeneratorList } from './GeneratorList';
 import { ResearcherPanel } from './ResearcherPanel';
 import { UpgradeList } from './UpgradeList';
 import { visibleUpgrades } from '../game/actions';
+import { isFeatureVisible } from '../game/tutorial';
 
 type Tab = 'generators' | 'upgrades' | 'researchers';
 
@@ -16,6 +17,13 @@ export function ResourcePanel() {
   const affordableUpgrades = visibleUpgrades(game).filter((u) =>
     game.resources[u.costResource].gte(u.cost),
   ).length;
+
+  const tabs = (['generators', 'upgrades', 'researchers'] as const).filter((t) =>
+    t === 'researchers'
+      ? game.unlocks.includes('researchers') || game.persistent.generation > 1
+      : isFeatureVisible(game, t),
+  );
+  const activeTab = tabs.includes(tab) ? tab : tabs[0];
 
   const rows = [
     {
@@ -40,12 +48,13 @@ export function ResourcePanel() {
       rate: rates.funds,
     },
   ] as const;
+  const visibleRows = rows.filter((r) => r.key === 'data' || isFeatureVisible(game, r.key));
 
   return (
     <>
       <h2 className="visually-hidden">{ja.panels.resources}</h2>
       <dl className="resources">
-        {rows.map((r) => (
+        {visibleRows.map((r) => (
           <div key={r.key} className="resource-row">
             <dt>
               <span aria-hidden="true">{r.icon}</span> {r.label}
@@ -70,27 +79,31 @@ export function ResourcePanel() {
           </div>
         ) : null}
       </dl>
-      <div className="tabs" role="tablist">
-        {(['generators', 'upgrades', 'researchers'] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            className={tab === t ? 'active' : ''}
-            onClick={() => setTab(t)}
-          >
-            {ja.tabs[t]}
-            {t === 'upgrades' && affordableUpgrades > 0 && (
-              <span className="badge">{affordableUpgrades}</span>
-            )}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel">
-        {tab === 'generators' && <GeneratorList />}
-        {tab === 'upgrades' && <UpgradeList />}
-        {tab === 'researchers' && <ResearcherPanel />}
-      </div>
+      {activeTab && (
+        <>
+          <div className="tabs" role="tablist">
+            {tabs.map((t) => (
+              <button
+                key={t}
+                role="tab"
+                aria-selected={activeTab === t}
+                className={activeTab === t ? 'active' : ''}
+                onClick={() => setTab(t)}
+              >
+                {ja.tabs[t]}
+                {t === 'upgrades' && affordableUpgrades > 0 && (
+                  <span className="badge">{affordableUpgrades}</span>
+                )}
+              </button>
+            ))}
+          </div>
+          <div role="tabpanel">
+            {activeTab === 'generators' && <GeneratorList />}
+            {activeTab === 'upgrades' && <UpgradeList />}
+            {activeTab === 'researchers' && <ResearcherPanel />}
+          </div>
+        </>
+      )}
     </>
   );
 }

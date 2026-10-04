@@ -11,6 +11,7 @@ export function BenchmarkList() {
   const fmt = useFormat();
   const act = useGameStore((s) => s.act);
   const canInvest = game.unlocks.includes('alignment');
+  const showAssigned = game.unlocks.includes('researchers');
 
   return (
     <section aria-labelledby="bench-heading">
@@ -50,8 +51,9 @@ export function BenchmarkList() {
               </div>
               <div className="bench-meta small muted">
                 {ja.benchmarks.factor}: {b.factorLabel} ・ {ja.benchmarks.humanAverage}{' '}
-                {b.humanAverage}% / {ja.benchmarks.humanTop} {b.humanTop}% ・{' '}
-                {ja.benchmarks.assigned} {game.researchers.assigned[b.id] ?? 0}
+                {b.humanAverage}% / {ja.benchmarks.humanTop} {b.humanTop}%
+                {showAssigned &&
+                  ` ・ ${ja.benchmarks.assigned} ${game.researchers.assigned[b.id] ?? 0}`}
               </div>
               {b.id === 'safety' && canInvest && (
                 <div className="alignment">

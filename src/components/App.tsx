@@ -20,6 +20,8 @@ import { NewsPanel } from './NewsPanel';
 import { ResourcePanel } from './ResourcePanel';
 import { Toasts } from './Toasts';
 import { TrainingPanel } from './TrainingPanel';
+import { TutorialHint } from './TutorialHint';
+import { isFeatureVisible } from '../game/tutorial';
 import { useSoundEffects } from './useSoundEffects';
 
 type Tab = 'left' | 'center' | 'right';
@@ -106,8 +108,10 @@ function MobileResources() {
   return (
     <div className="mobile-resources" aria-hidden="true">
       <span>💾{formatNumber(game.resources.data, fmt)}</span>
-      <span>⚡{formatNumber(game.resources.compute, fmt)}</span>
-      <span>💰{formatNumber(game.resources.funds, fmt)}</span>
+      {isFeatureVisible(game, 'compute') && (
+        <span>⚡{formatNumber(game.resources.compute, fmt)}</span>
+      )}
+      {isFeatureVisible(game, 'funds') && <span>💰{formatNumber(game.resources.funds, fmt)}</span>}
     </div>
   );
 }
@@ -119,10 +123,17 @@ function Header() {
   const muted = useGameStore((s) => s.settings.audio.muted);
   const setSettings = useGameStore((s) => s.setSettings);
   const audioSettings = useGameStore((s) => s.settings.audio);
+  const menus = isFeatureVisible(game, 'menus');
+  // 世代交代は解放されるまで出さない(2世代目以降は常に表示)
+  const showPrestige = game.unlocks.includes('prestige') || game.persistent.generation > 1;
   const buttons: [DialogId, string, string][] = [
-    ['stats', '📊', ja.header.stats],
-    ['achievements', '🏅', ja.header.achievements],
-    ['ranking', '🏆', ja.header.ranking],
+    ...(menus
+      ? ([
+          ['stats', '📊', ja.header.stats],
+          ['achievements', '🏅', ja.header.achievements],
+          ['ranking', '🏆', ja.header.ranking],
+        ] as [DialogId, string, string][])
+      : []),
     ['settings', '⚙️', ja.header.settings],
     ['help', '❓', ja.header.help],
   ];
@@ -135,12 +146,14 @@ function Header() {
       <div className="header-status">
         <span className="pill">{ja.header.generation(game.persistent.generation)}</span>
         {game.persistent.firstAgi && <span className="pill agi">🤖 {ja.header.agiReached}</span>}
-        <button
-          className={`pill-button${prestigeReady ? ' ready' : ''}`}
-          onClick={() => openDialog('prestige')}
-        >
-          🌅 {ja.header.prestige}
-        </button>
+        {showPrestige && (
+          <button
+            className={`pill-button${prestigeReady ? ' ready' : ''}`}
+            onClick={() => openDialog('prestige')}
+          >
+            🌅 {ja.header.prestige}
+          </button>
+        )}
       </div>
       <MobileResources />
       <nav className="header-buttons" aria-label="menu">
@@ -170,6 +183,11 @@ function Header() {
   );
 }
 
+function CenterBenchmarks() {
+  const visible = useGameStore((s) => isFeatureVisible(s.game, 'benchmarks'));
+  return visible ? <BenchmarkList /> : null;
+}
+
 export function App() {
   const [tab, setTab] = useState<Tab>('center');
   useEffect(() => startGame(), []);
@@ -195,8 +213,9 @@ export function App() {
           <ResourcePanel />
         </section>
         <section className="col col-center" aria-label={ja.panels.training}>
+          <TutorialHint />
           <TrainingPanel />
-          <BenchmarkList />
+          <CenterBenchmarks />
         </section>
         <section className="col col-right" aria-label={ja.panels.news}>
           <NewsPanel />

@@ -111,6 +111,8 @@ export interface PersistentState {
   totalInsight: Decimal;
   tree: string[];
   achievements: string[];
+  /** 完了したチュートリアルのステップ ID */
+  tutorial: string[];
   generation: number;
   firstLaunchAt: number;
   activeTimeMs: number;

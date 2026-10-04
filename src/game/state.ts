@@ -9,6 +9,7 @@ export function createPersistent(now: number): PersistentState {
     totalInsight: ZERO(),
     tree: [],
     achievements: [],
+    tutorial: [],
     generation: 1,
     firstLaunchAt: now,
     activeTimeMs: 0,
