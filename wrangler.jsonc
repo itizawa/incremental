@@ -22,6 +22,8 @@
       "database_id": "3d3a42a8-78e1-47da-8b8d-99c64e98fb8c",
     },
   ],
+  // PR ブランチでは Workers Builds が `npx wrangler preview` を実行するため、空でも previews ブロックが必要
+  "previews": {},
   "observability": {
     "enabled": true,
   },
