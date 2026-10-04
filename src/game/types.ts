@@ -24,6 +24,7 @@ export type Condition =
   | { type: 'agi' }
   | { type: 'flames'; gte: number }
   | { type: 'events'; gte: number }
+  | { type: 'contracts'; gte: number }
   | { type: 'achievements'; gte: number }
   | { type: 'modelSize'; id: string }
   | { type: 'playTime'; gte: number }
@@ -46,6 +47,7 @@ export type Effect =
   | { type: 'failChanceMult'; mult: number }
   | { type: 'flameChanceMult'; mult: number }
   | { type: 'revenueMult'; mult: number }
+  | { type: 'contractMult'; mult: number }
   | { type: 'researcherCap'; amount: number }
   | { type: 'researcherPower'; mult: number }
   | { type: 'researcherCostMult'; mult: number }
@@ -58,7 +60,7 @@ export type Effect =
   | { type: 'flag'; flag: AutomationFlag };
 
 export type AutomationFlag =
-  'autoRun' | 'autoModel' | 'autoRecipe' | 'checkpoint' | 'autoBuy' | 'multimodal';
+  'autoRun' | 'autoModel' | 'autoRecipe' | 'checkpoint' | 'autoBuy' | 'multimodal' | 'autoContract';
 
 export interface TrainingRun {
   modelSize: string;
@@ -67,6 +69,13 @@ export interface TrainingRun {
   elapsed: number;
   /** 必要な秒数(倍率なし) */
   duration: number;
+}
+
+/** 進行中の受託案件 */
+export interface ActiveContract {
+  id: string;
+  /** 経過秒 */
+  elapsed: number;
 }
 
 export interface RunResult {
@@ -124,6 +133,7 @@ export interface PersistentState {
     failedRuns: number;
     flames: number;
     events: number;
+    contracts: number;
     dataEarned: Decimal;
     computeEarned: Decimal;
     fundsEarned: Decimal;
@@ -148,6 +158,9 @@ export interface GameState {
   selectedRecipe: string;
   run: TrainingRun | null;
   lastRun: RunResult | null;
+  contract: ActiveContract | null;
+  /** 最後に受注した案件(自動受注で繰り返す) */
+  lastContract: string;
   /** 自動化をプレイヤーがオフにしているもの */
   disabledAutomation: Partial<Record<AutomationFlag, boolean>>;
   buffs: Buff[];
@@ -165,6 +178,7 @@ export interface GameState {
     failedRuns: number;
     flames: number;
     events: number;
+    contracts: number;
     dataEarned: Decimal;
     computeEarned: Decimal;
     fundsEarned: Decimal;

@@ -25,6 +25,7 @@ export function StatsDialog() {
     [ja.stats.failedRuns, String(st.failedRuns), String(l.failedRuns)],
     [ja.stats.flames, String(st.flames), String(l.flames)],
     [ja.stats.events, String(st.events), String(l.events)],
+    [ja.stats.contracts, String(st.contracts), String(l.contracts)],
     [ja.stats.dataEarned, formatNumber(st.dataEarned, fmt), formatNumber(l.dataEarned, fmt)],
     [
       ja.stats.computeEarned,

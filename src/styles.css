@@ -535,6 +535,17 @@ fieldset {
   gap: 8px;
 }
 
+/* 受託開発 */
+.contract-active {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 0 8px;
+}
+.contract-active .progress {
+  flex: 1;
+}
+
 /* ベンチマーク */
 .benchmarks {
   list-style: none;

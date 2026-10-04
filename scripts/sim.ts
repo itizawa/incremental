@@ -27,6 +27,13 @@ import {
   generatorProduction,
   isGeneratorUnlocked,
 } from '../src/game/economy';
+import {
+  availableContracts,
+  canAffordContract,
+  contractReward,
+  startContract,
+} from '../src/game/contracts';
+import { productionRates } from '../src/game/economy';
 import { computeModifiers } from '../src/game/modifiers';
 import {
   buyTreeNode,
@@ -115,6 +122,23 @@ function playerTurn(state: GameState): GameState {
     if (options.length === 0) break;
     options.sort((a, b) => b.value - a.value);
     s = buyGenerator(s, options[0].g.id, mods, 1);
+  }
+  // 受託開発: 資源の3割以内で受けられる中で一番儲かる案件
+  if (!s.contract && (s.run || s.persistent.lifetime.runs > 0)) {
+    const mods = computeModifiers(s);
+    const scores = allScores(s);
+    const rates = productionRates(s, mods, scores);
+    const best = availableContracts(s, scores)
+      .filter(
+        (c) =>
+          canAffordContract(s, c) &&
+          s.resources.data.mul(0.3).gte(c.dataCost) &&
+          s.resources.compute.mul(0.3).gte(c.computeCost),
+      )
+      .sort(
+        (a, b) => contractReward(b, mods, scores, rates) - contractReward(a, mods, scores, rates),
+      )[0];
+    if (best) s = startContract(s, best.id, scores);
   }
   // 手動学習(自動化前)
   if (!s.run) {
