@@ -1,7 +1,53 @@
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { useGameStore } from '../store/gameStore';
+import { createInitialState } from '../game/state';
 import { App } from './App';
 
-test('renders title', () => {
+beforeEach(() => {
+  vi.useFakeTimers();
+  useGameStore.setState({
+    game: createInitialState(Date.now()),
+    offlineSummary: null,
+    dialog: null,
+  });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+test('タイトルと3カラムが表示される', () => {
   render(<App />);
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('GPUが足りない!');
+  expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+  expect(screen.getAllByRole('meter').length).toBeGreaterThanOrEqual(6);
+});
+
+test('手動収集でデータが増える', () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: /データを手で集める/ }));
+  expect(useGameStore.getState().game.resources.data.toNumber()).toBeGreaterThan(0);
+});
+
+test('キーボードショートカット C で収集できる', () => {
+  render(<App />);
+  fireEvent.keyDown(window, { key: 'c' });
+  expect(useGameStore.getState().game.persistent.lifetime.clicks).toBe(1);
+});
+
+test('ゲームループで時間が進む', () => {
+  render(<App />);
+  const before = useGameStore.getState().game.stats.genTime;
+  act(() => {
+    vi.advanceTimersByTime(1000);
+  });
+  expect(useGameStore.getState().game.stats.genTime).toBeGreaterThan(before);
+});
+
+test('ヘルプダイアログを開いて Esc で閉じる', () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'ヘルプ' }));
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
