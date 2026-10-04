@@ -909,6 +909,84 @@ kbd {
   }
 }
 
+.prestige-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #05060f;
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  animation: pc-fade 2.5s ease-in-out forwards;
+}
+.pc-sun {
+  font-size: 6rem;
+  animation: pc-rise 2.2s ease-out forwards;
+}
+.pc-gen {
+  font-size: 2.2rem;
+  font-weight: bold;
+  animation: pc-text 2.5s ease-out both;
+}
+.pc-gain {
+  margin-top: 0.5rem;
+  font-size: 1.3rem;
+  animation: pc-text 2.5s 0.4s ease-out both;
+}
+.pc-skip {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+@keyframes pc-fade {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pc-rise {
+  from {
+    transform: translateY(80px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes pc-text {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prestige-celebration {
+    animation: none !important;
+    background: rgba(5, 6, 15, 0.92);
+  }
+  .pc-sun {
+    display: none;
+  }
+  .pc-gen,
+  .pc-gain {
+    animation: none !important;
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

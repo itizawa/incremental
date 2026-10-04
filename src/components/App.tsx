@@ -18,6 +18,7 @@ import { OfflineDialog } from './dialogs/OfflineDialog';
 import { PrestigeDialog } from './dialogs/PrestigeDialog';
 import { RankingDialog } from './dialogs/RankingDialog';
 import { SettingsDialog } from './dialogs/SettingsDialog';
+import { PrestigeCelebration } from './PrestigeCelebration';
 import { NewsPanel } from './NewsPanel';
 import { ResourcePanel } from './ResourcePanel';
 import { Toasts } from './Toasts';
@@ -234,6 +235,7 @@ export function App() {
       </nav>
       <Toasts />
       <Dialogs />
+      <PrestigeCelebration />
     </div>
   );
 }

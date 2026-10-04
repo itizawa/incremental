@@ -157,6 +157,12 @@ export const ja = {
       `次の第${gen}世代では、ベンチマーク難易度が ${mult.toFixed(2)} 倍になります。`,
     insightBonus: (pct: number) => `累計ひらめきボーナス: 学習成果 +${pct}%`,
     confirm: '世代交代する',
+    celebration: {
+      generation: (n: number) => `第${n}世代`,
+      gain: (n: number) => `💡 ひらめき +${n}`,
+      announce: (n: number) => `第${n}世代が始まりました`,
+      skip: 'クリックでスキップ',
+    },
     treeTitle: 'ひらめきツリー',
     insight: (n: string) => `所持ひらめき: ${n}`,
     owned: '取得済み',

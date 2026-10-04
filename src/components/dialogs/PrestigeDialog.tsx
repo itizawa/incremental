@@ -21,6 +21,7 @@ export function PrestigeDialog() {
   const fmt = useFormat();
   const act = useGameStore((s) => s.act);
   const openDialog = useGameStore((s) => s.openDialog);
+  const startCelebration = useGameStore((s) => s.startPrestigeCelebration);
   const close = () => openDialog(null);
   const [confirming, setConfirming] = useState(false);
   const available = canPrestige(scores);
@@ -46,7 +47,8 @@ export function PrestigeDialog() {
                   onClick={() => {
                     act(prestige);
                     playSe('unlock');
-                    setConfirming(false);
+                    playSe('prestige');
+                    startCelebration(gen + 1, gain);
                   }}
                 >
                   {ja.prestige.confirm}
