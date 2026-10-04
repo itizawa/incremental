@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc -b --noEmit"
+    "typecheck": "tsc -b --noEmit",
+    "sim": "tsx scripts/sim.ts"
   },
   "dependencies": {
     "break_infinity.js": "^2.2.0",

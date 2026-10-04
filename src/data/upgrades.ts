@@ -1,0 +1,367 @@
+import type { Condition, Effect, ResourceId } from '../game/types';
+
+export interface UpgradeDef {
+  id: string;
+  name: string;
+  description: string;
+  cost: number;
+  costResource: ResourceId;
+  /** 表示・購入に必要な条件 */
+  requires?: Condition;
+  /** 同じグループからは1つしか選べない(意思決定系) */
+  exclusiveGroup?: string;
+  effects: Effect[];
+}
+
+const r = (cond: Condition) => cond;
+
+export const upgrades: UpgradeDef[] = [
+  // --- クリック・序盤 ---
+  {
+    id: 'mouse_macro',
+    name: '連打マクロ',
+    description: '手動収集の量が2倍。',
+    cost: 20,
+    costResource: 'funds',
+    effects: [{ type: 'clickMult', mult: 2 }],
+  },
+  {
+    id: 'ergonomic_chair',
+    name: '人間工学チェア',
+    description: '手動収集+3。腰痛は治らない。',
+    cost: 150,
+    costResource: 'funds',
+    requires: r({ type: 'clicks', gte: 50 }),
+    effects: [{ type: 'clickAdd', amount: 3 }],
+  },
+  {
+    id: 'crawler_v2',
+    name: 'クロールくんv2',
+    description: 'クロールくんの生産2倍。robots.txt はちゃんと読む。',
+    cost: 100,
+    costResource: 'funds',
+    requires: r({ type: 'generator', id: 'crawler', gte: 5 }),
+    effects: [{ type: 'genMult', id: 'crawler', mult: 2 }],
+  },
+  {
+    id: 'overclock',
+    name: 'オーバークロック',
+    description: 'ゲーミングPCの生産2倍。部屋が暖かい。',
+    cost: 120,
+    costResource: 'funds',
+    requires: r({ type: 'generator', id: 'gaming_pc', gte: 5 }),
+    effects: [{ type: 'genMult', id: 'gaming_pc', mult: 2 }],
+  },
+  {
+    id: 'pricing_page',
+    name: '料金ページ',
+    description: 'お試しAPIの収益2倍。「お問い合わせください」を連発。',
+    cost: 200,
+    costResource: 'funds',
+    requires: r({ type: 'generator', id: 'api_endpoint', gte: 5 }),
+    effects: [{ type: 'genMult', id: 'api_endpoint', mult: 2 }],
+  },
+  // --- 自動化 ---
+  {
+    id: 'auto_retrain',
+    name: '自動再学習スクリプト',
+    description: '学習ランが完了したら自動で次を開始(資源不足なら待機)。',
+    cost: 80,
+    costResource: 'funds',
+    requires: r({ type: 'runs', gte: 2 }),
+    effects: [{ type: 'flag', flag: 'autoRun' }],
+  },
+  {
+    id: 'auto_model',
+    name: 'モデルサイズ自動選択',
+    description: '自動実行時、払える中で最大のモデルサイズを選ぶ。',
+    cost: 5000,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'model_medium' }),
+    effects: [{ type: 'flag', flag: 'autoModel' }],
+  },
+  {
+    id: 'auto_recipe',
+    name: 'カリキュラム自動調整',
+    description: '自動実行時、一番スコアの低いベンチマークに重点を置く。',
+    cost: 4e4,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'tier3' }),
+    effects: [{ type: 'flag', flag: 'autoRecipe' }],
+  },
+  {
+    id: 'checkpointing',
+    name: 'チェックポイント保存',
+    description: '学習が失敗しても成果の半分を残す。',
+    cost: 2500,
+    costResource: 'funds',
+    requires: r({ type: 'failedRuns', gte: 1 }),
+    effects: [{ type: 'flag', flag: 'checkpoint' }],
+  },
+  {
+    id: 'gradient_clipping',
+    name: '勾配クリッピング',
+    description: '学習失敗率を半減。発散しにくくなる。',
+    cost: 8000,
+    costResource: 'funds',
+    requires: r({ type: 'failedRuns', gte: 3 }),
+    effects: [{ type: 'failChanceMult', mult: 0.5 }],
+  },
+  // --- 学習 ---
+  {
+    id: 'mixed_precision',
+    name: '混合精度学習',
+    description: '学習速度1.5倍。精度はたぶん大丈夫。',
+    cost: 600,
+    costResource: 'funds',
+    requires: r({ type: 'runs', gte: 10 }),
+    effects: [{ type: 'runSpeedMult', mult: 1.5 }],
+  },
+  {
+    id: 'better_tokenizer',
+    name: '賢いトークナイザ',
+    description: '学習成果1.5倍。「こんにちは」を1トークンに。',
+    cost: 3000,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'model_medium' }),
+    effects: [{ type: 'runGainMult', mult: 1.5 }],
+  },
+  {
+    id: 'dedup',
+    name: 'データ重複除去',
+    description: '学習コスト-25%。同じコピペ記事を10万回読まずに済む。',
+    cost: 6000,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'tier2' }),
+    effects: [{ type: 'runCostMult', mult: 0.75 }],
+  },
+  {
+    id: 'flash_attention',
+    name: 'ピカッとアテンション',
+    description: '学習速度2倍。名前の割に地味な最適化。',
+    cost: 6e4,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'model_large' }),
+    effects: [{ type: 'runSpeedMult', mult: 2 }],
+  },
+  {
+    id: 'scaling_laws',
+    name: 'スケーリング則の論文',
+    description: '学習成果2倍。グラフを両対数にしたら直線になった。',
+    cost: 2.5e5,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'model_large' }),
+    effects: [{ type: 'runGainMult', mult: 2 }],
+  },
+  {
+    id: 'mixture_of_experts',
+    name: '専門家の寄り合い',
+    description: '学習成果2倍・学習コスト-30%。専門家同士はたまに揉める。',
+    cost: 2e7,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'model_huge' }),
+    effects: [
+      { type: 'runGainMult', mult: 2 },
+      { type: 'runCostMult', mult: 0.7 },
+    ],
+  },
+  // --- ベンチマーク別(データ品質) ---
+  {
+    id: 'unit_tests',
+    name: 'ユニットテスト付きデータ',
+    description: 'バグ退治ベンチの伸び2倍。',
+    cost: 2000,
+    costResource: 'funds',
+    requires: r({ type: 'score', bench: 'code', gte: 10 }),
+    effects: [{ type: 'benchMult', bench: 'code', mult: 2 }],
+  },
+  {
+    id: 'code_review_data',
+    name: 'コードレビュー履歴',
+    description: 'バグ退治ベンチの伸び2倍。「LGTM」だけのレビューは除外。',
+    cost: 1.5e5,
+    costResource: 'funds',
+    requires: r({ type: 'score', bench: 'code', gte: 35 }),
+    effects: [{ type: 'benchMult', bench: 'code', mult: 2 }],
+  },
+  {
+    id: 'textbook_quality',
+    name: '教科書品質フィルタ',
+    description: '一般常識クイズと算数ドリルの伸び1.5倍。',
+    cost: 2e4,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'tier2' }),
+    effects: [
+      { type: 'benchMult', bench: 'common', mult: 1.5 },
+      { type: 'benchMult', bench: 'math', mult: 1.5 },
+    ],
+  },
+  {
+    id: 'chain_of_thought',
+    name: '一旦落ち着いて考える',
+    description: '屁理屈アリーナと算数ドリルの伸び2倍。',
+    cost: 8e4,
+    costResource: 'funds',
+    requires: r({ type: 'score', bench: 'reason', gte: 20 }),
+    effects: [
+      { type: 'benchMult', bench: 'reason', mult: 2 },
+      { type: 'benchMult', bench: 'math', mult: 2 },
+    ],
+  },
+  {
+    id: 'translator_guild',
+    name: '翻訳者ギルド提携',
+    description: '多言語マラソンの伸び2倍。',
+    cost: 5e4,
+    costResource: 'funds',
+    requires: r({ type: 'score', bench: 'lang', gte: 15 }),
+    effects: [{ type: 'benchMult', bench: 'lang', mult: 2 }],
+  },
+  // --- 研究者 ---
+  {
+    id: 'open_office',
+    name: 'オープンオフィス',
+    description: '研究者の上限+3。集中できるとは言っていない。',
+    cost: 3000,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'researchers' }),
+    effects: [{ type: 'researcherCap', amount: 3 }],
+  },
+  {
+    id: 'free_snacks',
+    name: '無料おやつ',
+    description: '研究者の効果1.5倍。',
+    cost: 1.2e4,
+    costResource: 'funds',
+    requires: r({ type: 'researchers', gte: 3 }),
+    effects: [{ type: 'researcherPower', mult: 1.5 }],
+  },
+  {
+    id: 'research_campus',
+    name: '研究キャンパス',
+    description: '研究者の上限+5。中庭に謎のオブジェ。',
+    cost: 3e5,
+    costResource: 'funds',
+    requires: r({ type: 'researchers', gte: 8 }),
+    effects: [{ type: 'researcherCap', amount: 5 }],
+  },
+  // --- 資金 ---
+  {
+    id: 'press_release',
+    name: 'プレスリリース連打',
+    description: '全収益1.5倍。「業界初」を毎回つける。',
+    cost: 1000,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'tier2' }),
+    effects: [{ type: 'revenueMult', mult: 1.5 }],
+  },
+  {
+    id: 'enterprise_sla',
+    name: 'SLA 99.9%(努力目標)',
+    description: '法人プラン営業部の生産2倍。',
+    cost: 2e4,
+    costResource: 'funds',
+    requires: r({ type: 'generator', id: 'enterprise', gte: 5 }),
+    effects: [{ type: 'genMult', id: 'enterprise', mult: 2 }],
+  },
+  {
+    id: 'gpu_bulk_deal',
+    name: 'GPUまとめ買い契約',
+    description: 'GPUラックとデータセンターの生産2倍。',
+    cost: 1e5,
+    costResource: 'funds',
+    requires: r({ type: 'generator', id: 'gpu_rack', gte: 10 }),
+    effects: [
+      { type: 'genMult', id: 'gpu_rack', mult: 2 },
+      { type: 'genMult', id: 'datacenter', mult: 2 },
+    ],
+  },
+  {
+    id: 'data_partnership',
+    name: 'データ提携',
+    description: 'データ生産全体1.5倍。',
+    cost: 4e4,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'tier3' }),
+    effects: [{ type: 'resourceMult', resource: 'data', mult: 1.5 }],
+  },
+  // --- 意思決定(排他) ---
+  {
+    id: 'strategy_open',
+    name: 'オープン戦略',
+    description: '重みを公開。データ生産2倍、ただし収益-25%。',
+    cost: 5000,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'tier2' }),
+    exclusiveGroup: 'strategy',
+    effects: [
+      { type: 'resourceMult', resource: 'data', mult: 2 },
+      { type: 'revenueMult', mult: 0.75 },
+    ],
+  },
+  {
+    id: 'strategy_closed',
+    name: 'クローズド戦略',
+    description: '秘伝のタレ方式。収益2倍、ただしデータ生産-25%。',
+    cost: 5000,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'tier2' }),
+    exclusiveGroup: 'strategy',
+    effects: [
+      { type: 'revenueMult', mult: 2 },
+      { type: 'resourceMult', resource: 'data', mult: 0.75 },
+    ],
+  },
+  {
+    id: 'culture_safety',
+    name: '安全第一の社風',
+    description: '安全運転テストの伸び3倍・炎上確率半減、ただし学習速度-15%。',
+    cost: 5e4,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'tier3' }),
+    exclusiveGroup: 'culture',
+    effects: [
+      { type: 'benchMult', bench: 'safety', mult: 3 },
+      { type: 'flameChanceMult', mult: 0.5 },
+      { type: 'runSpeedMult', mult: 0.85 },
+    ],
+  },
+  {
+    id: 'culture_speed',
+    name: 'とにかく速く出す社風',
+    description: '学習速度1.5倍、ただし炎上確率2倍。',
+    cost: 5e4,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'tier3' }),
+    exclusiveGroup: 'culture',
+    effects: [
+      { type: 'runSpeedMult', mult: 1.5 },
+      { type: 'flameChanceMult', mult: 2 },
+    ],
+  },
+  {
+    id: 'focus_depth',
+    name: '一点突破方針',
+    description: 'レシピの重点ベンチマークへの効果がさらに1.5倍。',
+    cost: 3e5,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'model_large' }),
+    exclusiveGroup: 'focus',
+    effects: [{ type: 'focusWeightMult', mult: 1.5 }],
+  },
+  {
+    id: 'focus_breadth',
+    name: '全方位方針',
+    description: 'バランス型レシピの成果が2倍。',
+    cost: 3e5,
+    costResource: 'funds',
+    requires: r({ type: 'unlock', id: 'model_large' }),
+    exclusiveGroup: 'focus',
+    effects: [{ type: 'balancedGainMult', mult: 2 }],
+  },
+];
+
+export const upgradeById = Object.fromEntries(upgrades.map((u) => [u.id, u])) as Record<
+  string,
+  UpgradeDef
+>;
