@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { audio } from '../audio/audio';
 import { collectData, startRun } from '../game/actions';
+import { workOnContract } from '../game/contracts';
 import { canPrestige } from '../game/prestige';
 import { allScores, averageCoreScore } from '../game/scores';
 import type { GameState } from '../game/types';
@@ -10,6 +11,7 @@ import { useDerived, useFormat } from '../store/derived';
 import { formatNumber } from '../utils/format';
 import { startGame, useGameStore, type DialogId } from '../store/gameStore';
 import { BenchmarkList } from './BenchmarkList';
+import { ContractPanel } from './ContractPanel';
 import { EventDialog } from './dialogs/EventDialog';
 import { AchievementsDialog, EndingDialog, HelpDialog, StatsDialog } from './dialogs/InfoDialogs';
 import { OfflineDialog } from './dialogs/OfflineDialog';
@@ -49,6 +51,7 @@ function useKeyboardShortcuts() {
         e.preventDefault();
         store.act(collectData);
       } else if (k === 't') store.act(startRun);
+      else if (k === 'w') store.act(workOnContract);
       else if (k === 'p') store.openDialog('prestige');
       else if (k === 's') store.openDialog('settings');
       else if (k === '?') store.openDialog('help');
@@ -215,6 +218,7 @@ export function App() {
         <section className="col col-center" aria-label={ja.panels.training}>
           <TutorialHint />
           <TrainingPanel />
+          <ContractPanel />
           <CenterBenchmarks />
         </section>
         <section className="col col-right" aria-label={ja.panels.news}>
