@@ -27,6 +27,8 @@ export interface GameStore {
   recovered: boolean;
   /** AGI 到達演出を表示中 */
   showEnding: boolean;
+  /** 世代交代の演出を表示中(演出は見た目のみ) */
+  prestigeCelebration: { generation: number; gain: number } | null;
   /** 純粋関数でゲーム状態を更新する */
   act: (fn: (s: GameState) => GameState) => void;
   setSettings: (patch: Partial<Settings>) => void;
@@ -34,6 +36,8 @@ export interface GameStore {
   dismissOffline: () => void;
   dismissToast: (id: number) => void;
   dismissEnding: () => void;
+  startPrestigeCelebration: (generation: number, gain: number) => void;
+  endPrestigeCelebration: () => void;
   save: () => void;
   exportString: () => string;
   importString: (text: string) => boolean;
@@ -86,6 +90,7 @@ export const useGameStore = create<GameStore>((set, get) => {
     offlineSummary: settings.offlineNotify ? booted.summary : null,
     dialog: null,
     toasts: [],
+    prestigeCelebration: null,
     recovered: booted.recovered,
     showEnding: absorbed.agi && bootAgi?.generation === absorbed.game.persistent.generation,
     act: (fn) =>
@@ -103,6 +108,9 @@ export const useGameStore = create<GameStore>((set, get) => {
         return { settings: next };
       }),
     openDialog: (dialog) => set({ dialog }),
+    startPrestigeCelebration: (generation, gain) =>
+      set({ prestigeCelebration: { generation, gain }, dialog: null }),
+    endPrestigeCelebration: () => set({ prestigeCelebration: null }),
     dismissOffline: () => set({ offlineSummary: null }),
     dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
     dismissEnding: () => set({ showEnding: false }),

@@ -9,7 +9,7 @@
  * `file` が無い(または読み込めない)場合は Web Audio で合成した音で代用する。
  */
 
-export type SeId = 'click' | 'buy' | 'runComplete' | 'unlock' | 'event' | 'flame';
+export type SeId = 'click' | 'buy' | 'runComplete' | 'unlock' | 'event' | 'flame' | 'prestige';
 export type BgmId = 'normal' | 'late' | 'agi';
 
 export interface SynthSe {
@@ -47,6 +47,9 @@ export const seDefs: Record<SeId, SeDef> = {
     synth: { type: 'square', notes: [523, 659, 784, 1047], noteLength: 0.09, gain: 0.15 },
   },
   event: { synth: { type: 'sine', notes: [784, 587], noteLength: 0.12, gain: 0.25 } },
+  prestige: {
+    synth: { type: 'sine', notes: [262, 330, 392, 523, 659], noteLength: 0.14, gain: 0.2 },
+  },
   flame: { synth: { type: 'sawtooth', notes: [220, 196, 175], noteLength: 0.12, gain: 0.15 } },
 };
 
