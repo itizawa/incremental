@@ -545,6 +545,12 @@ fieldset {
 .contract-active .progress {
   flex: 1;
 }
+/* 「手伝う」ボタンとの押し間違いを防ぐ */
+.contract-active + .toggle {
+  margin-top: 16px;
+  margin-bottom: 8px;
+  min-height: 44px;
+}
 
 /* ベンチマーク */
 .benchmarks {
