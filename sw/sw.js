@@ -27,11 +27,11 @@ self.addEventListener('fetch', (event) => {
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put('./', copy));
+            caches.open(CACHE).then((c) => c.put(request, copy));
           }
           return res;
         })
-        .catch(() => caches.match('./').then((hit) => hit || Response.error())),
+        .catch(() => caches.match(request).then((hit) => hit || Response.error())),
     );
     return;
   }

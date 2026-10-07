@@ -21,6 +21,11 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   base: './',
+  build: {
+    rollupOptions: {
+      input: { main: resolve('index.html'), play: resolve('play/index.html') },
+    },
+  },
   plugins: [react(), serviceWorker()],
   test: {
     globals: true,

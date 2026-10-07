@@ -1,4 +1,35 @@
 export const ja = {
+  landing: {
+    heroLead:
+      'データを集め、モデルを学習させ、全ベンチマークで人間超えを目指す放置系インクリメンタルゲーム。',
+    play: '▶ 今すぐ遊ぶ(無料・登録不要)',
+    featuresTitle: '特徴',
+    features: [
+      { icon: '📈', title: '放置で育つ', body: '自動化を解放して、閉じている間もオフライン進行。' },
+      { icon: '🧠', title: '6つのベンチマーク', body: '研究者の配分や投資の判断が攻略の鍵。' },
+      { icon: '🔁', title: '世代交代', body: 'ひらめきを得て永続強化。AGI到達後も続行可能。' },
+      {
+        icon: '📰',
+        title: 'ネタ満載',
+        body: '炎上、GPU不足、謎の論文。ニュースティッカーで笑える。',
+      },
+      { icon: '🏆', title: 'ランキング', body: 'AGI達成までの時間を競おう。' },
+      {
+        icon: '♿',
+        title: '遊びやすい',
+        body: 'キーボード操作、ダークモード、動きの軽減に対応。',
+      },
+    ],
+    screenTitle: 'ゲーム画面',
+    screenBenchmarks: [
+      { name: '算数ドリルベンチ', percent: 72 },
+      { name: 'バグ退治ベンチ', percent: 48 },
+      { name: '屁理屈アリーナ', percent: 31 },
+    ],
+    finalTitle: 'さあ、GPUを集めよう',
+    finalPlay: '▶ 今すぐ遊ぶ',
+    parodyNote: '© GPUが足りない! — 実在の企業・モデルとは無関係のパロディです',
+  },
   title: 'GPUが足りない!',
   subtitle: 'ベンチマークを駆け上がれ',
   panels: {
