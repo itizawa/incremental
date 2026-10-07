@@ -1,0 +1,81 @@
+.lp-section {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 56px 20px;
+}
+.lp-hero {
+  text-align: center;
+  padding-top: 96px;
+}
+.lp-hero-icon {
+  font-size: 4rem;
+}
+.lp-hero h1 {
+  font-size: clamp(2rem, 8vw, 3rem);
+  margin: 0.2em 0;
+}
+.lp-sub {
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+.lp-section h2,
+.lp-final {
+  text-align: center;
+}
+.lp-cta {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 14px 32px;
+  background: var(--accent);
+  color: var(--accent-text);
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-decoration: none;
+  transition: transform 0.15s;
+}
+.lp-cta:hover {
+  transform: translateY(-2px);
+}
+.lp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lp-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+.lp-card h3 {
+  margin-top: 0;
+}
+.lp-bar {
+  height: 10px;
+  background: var(--bar-bg);
+  border-radius: 5px;
+  margin: 6px 0 14px;
+}
+.lp-bar i {
+  display: block;
+  height: 100%;
+  background: var(--bar);
+  border-radius: 5px;
+}
+.lp-footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 32px 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-cta {
+    transition: none;
+  }
+  .lp-cta:hover {
+    transform: none;
+  }
+}
